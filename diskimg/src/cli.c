@@ -50,9 +50,53 @@ static void apply(opts_t *o, int id, const char *val) {
     case O_CONT: o->cont = val; break;
     case O_LABEL: o->label = val; break;
     case O_FROM: o->from = val; break;
-    case O_HELP:
-        printf("usage: diskimg [-p N] [-v] {info,ls,cat,extract,add,rm,mkdir,create} ...\n");
+    case O_HELP: {
+        static const char *const help[][2] = {
+            {"info",    "usage: diskimg info IMAGE [-p N]\n"
+                        "  show container, partition table and file system\n"
+                        "  -p N   partition number (default: first supported)\n"},
+            {"ls",      "usage: diskimg ls IMAGE [PATH] [-l] [-r] [-p N]\n"
+                        "  list a directory (default /)\n"
+                        "  -l     long format: date, size\n"
+                        "  -r     recursive\n"
+                        "  -p N   partition number\n"},
+            {"cat",     "usage: diskimg cat IMAGE PATH [-p N]\n"
+                        "  write a file from the image to stdout\n"
+                        "  -p N   partition number\n"},
+            {"extract", "usage: diskimg extract IMAGE [PATH...] -o DIR [-p N]\n"
+                        "  copy files/directories from the image (default /) into DIR\n"
+                        "  -o DIR output directory\n"
+                        "  -p N   partition number\n"},
+            {"add",     "usage: diskimg add IMAGE SRC... [-d DEST] [-p N]\n"
+                        "  copy local files/directories into the image, replacing existing files\n"
+                        "  -d DEST destination directory in the image (default /)\n"
+                        "  -p N   partition number\n"},
+            {"rm",      "usage: diskimg rm IMAGE PATH... [-r] [-p N]\n"
+                        "  delete files from the image\n"
+                        "  -r     delete directories recursively\n"
+                        "  -p N   partition number\n"},
+            {"mkdir",   "usage: diskimg mkdir IMAGE PATH [-p] [--part N]\n"
+                        "  create a directory in the image\n"
+                        "  -p       create parent directories as needed\n"
+                        "  --part N partition number\n"},
+            {"create",  "usage: diskimg create IMAGE --fs FS [--size SIZE] [--container C] [--label L] [--from DIR]\n"
+                        "  create a new image\n"
+                        "  --fs FS         fat12, fat16, fat32, ntfs, iso9660\n"
+                        "  --size SIZE     360K, 720K, 1.2M, 1.44M, 2.88M (floppy) or e.g. 64M, 2G\n"
+                        "  --container C   raw (default), vhd-fixed, vhd-dynamic\n"
+                        "  --label L       volume label\n"
+                        "  --from DIR      fill the image with the contents of DIR\n"},
+        };
+        for (size_t k = 0; k < sizeof help / sizeof help[0]; k++)
+            if (strcmp(g_cmd, help[k][0]) == 0) {
+                fputs(help[k][1], stdout);
+                fputs("  -v     verbose\n  -h     this help\n", stdout);
+                exit(0);
+            }
+        printf("usage: diskimg [-p N] [-v] {info,ls,cat,extract,add,rm,mkdir,create} ...\n"
+               "  run 'diskimg COMMAND -h' for help on a command\n");
         exit(0);
+    }
     }
 }
 
